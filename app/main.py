@@ -11,7 +11,7 @@ from fastapi.responses import JSONResponse
 from .contract import CONTRACT_VERSION, FetchRequest, HealthRequest, Jobs, ListRequest, SearchRequest, dump, env, error, staging_directory
 from .inbox import Inbox
 
-VERSION = "0.1.0"
+VERSION = "1.0.0"
 STAGING = env("STAGING_ROOT", "/staging")
 
 SETTINGS_SCHEMA: dict[str, Any] = {
@@ -39,7 +39,7 @@ MANIFEST: dict[str, Any] = {
     "type": "retrieval",
     "contractVersion": CONTRACT_VERSION,
     "description": "Takes the dumps you drop into a folder. Romdex works out what each is by its checksums.",
-    "homepage": "https://github.com/dextrd/Romdex/tree/main/plugins/retriever-inbox",
+    "homepage": "https://github.com/Dextrd/romdex-retriever-inbox",
     "capabilities": ["list", "search", "cancel"],
     "settingsSchema": SETTINGS_SCHEMA,
     "access": {"network": [], "files": ["inbox (read, and write when moving files out)", "staging (write)"]},

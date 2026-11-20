@@ -1,4 +1,4 @@
-# Inbox folder (retriever)
+# Inbox folder retrieval plugin
 
 Takes the dumps you drop into a folder. Romdex works out what each one is from its checksums and files it.
 
@@ -9,6 +9,9 @@ Each thing at the top of the inbox is one item:
 
 Logs and checksum files beside a dump (`.log`, `.txt`, `.nfo`, `.sfv`, `.md5`, `.sha1`, `.dat`) go with it. Romdex
 shows them to whoever reviews the item.
+
+It runs beside [Romdex](https://github.com/Dextrd/Romdex) as a container of its own, which Romdex reaches over the
+[retriever contract](https://github.com/Dextrd/Romdex/blob/main/docs/guide/writing-a-retriever-plugin.md).
 
 ## What it does
 
@@ -28,6 +31,31 @@ shows them to whoever reviews the item.
 | `keepOriginals` | `false` | Copy instead of move. |
 | `settleSeconds` | `30` | How long an item must be unchanged before it's offered. |
 | `minScore` | `0.5` | The lowest name match offered by a search. |
+
+## Adding it to Romdex
+
+Add this under `services:` in the compose file you run Romdex with, beside `core` and `igir-worker`, so it shares
+their `staging` volume:
+
+```yaml
+  retriever-inbox:
+    image: ghcr.io/dextrd/romdex-retriever-inbox:latest
+    container_name: romdex-retriever-inbox
+    user: "${PUID:-1000}:${PGID:-1000}"
+    restart: unless-stopped
+    volumes:
+      - staging:/staging
+      - ${INBOX_PATH:-./inbox}:/inbox
+```
+
+`INBOX_PATH` is the folder you drop dumps into; set it in the `.env` file beside your compose file, or write the path in its place.
+
+Then start it with `docker compose up -d`. `latest` follows each release; to choose when it changes, use a version
+such as `1` or `1.0.0` instead. On SELinux hosts with podman, give it the same `security_opt` as Romdex's own
+containers.
+
+Then add `http://retriever-inbox:8080` under Settings → Plugins in Romdex (it's one of the templates under Add). The
+plugin makes no network calls.
 
 ## Running it
 
