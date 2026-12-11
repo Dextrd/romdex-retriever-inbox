@@ -49,7 +49,7 @@ def root(tmp_path) -> Path:
 
 @pytest.fixture
 def client(monkeypatch, tmp_path, root):
-    monkeypatch.setattr(main, "STAGING", str(tmp_path / "staging"))
+    monkeypatch.setattr(main.retriever, "staging_root", tmp_path / "staging")
     monkeypatch.setattr(main, "inbox", Inbox(str(root)))
     return TestClient(main.app)
 

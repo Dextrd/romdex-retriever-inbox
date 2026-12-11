@@ -7,7 +7,6 @@ disc's cue sheet and tracks. The core works out what it is by hash; the inbox on
 from __future__ import annotations
 
 import json
-import os
 import re
 import shutil
 import time
@@ -17,7 +16,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from .contract import Candidate, Job, Target
+from romdex_retriever import Candidate, Job, Target, fetched, share
 
 # Never game data, and things systems leave behind.
 SKIPPED = {".ds_store", "thumbs.db", "desktop.ini"}
@@ -132,13 +131,9 @@ class Inbox:
             shutil.copytree(source, target) if source.is_dir() else shutil.copy2(source, target)
         else:
             shutil.move(source, target)
+        share(target)
         files = [target] if target.is_file() else sorted(f for f in target.rglob("*") if f.is_file())
-        for f in files:
-            # The core and the igir worker run as other users, and need to read and move these.
-            os.chmod(f, 0o666)
-        for d in [target, *[p for p in target.rglob("*") if p.is_dir()]] if target.is_dir() else []:
-            os.chmod(d, 0o777)
-        return [{"path": f.relative_to(directory).as_posix(), "size": f.stat().st_size} for f in files]
+        return [fetched(f, directory) for f in files]
 
 
 _WORD = re.compile(r"[a-z0-9]+")
